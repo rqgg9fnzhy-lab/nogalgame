@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时痕：实验楼纪事</title>
+    <!-- 1. 引入Pixi.js (使用稳定CDN) -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000; color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        #game-header {
+            text-align: center; margin-bottom: 15px; padding: 0 20px;
+        }
+        #game-header h1 {
+            font-size: 2.8rem; margin-bottom: 8px;
+            color: #4A90E2; text-shadow: 0 0 15px rgba(74, 144, 226, 0.7);
+        }
+        #game-header p {
+            color: #aaa; font-size: 1rem; line-height: 1.5;
+        }
+        #game-container {
+            width: 1024px; height: 768px;
+            border: 2px solid #333; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 0 40px rgba(74, 144, 226, 0.4);
+            background-color: #0a0a0a; position: relative;
+        }
+        #fullscreen-toggle {
+            position: absolute; top: 15px; right: 15px; z-index: 100;
+            background-color: rgba(0, 0, 0, 0.6); color: #ccc;
+            border: 1px solid #444; border-radius: 4px; padding: 6px 12px;
+            font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+        }
+        #fullscreen-toggle:hover {
+            background-color: rgba(74, 144, 226, 0.8); color: white; border-color: #4A90E2;
+        }
+        #warning-overlay {
+            display: none; /* 默认隐藏，由JS控制显示 */
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.92); z-index: 1000;
+            color: #ff6666; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 30px; font-family: monospace;
+        }
+        #warning-text {
+            border: 2px solid #ff6666; padding: 30px; max-width: 800px;
+            background-color: rgba(20, 0, 0, 0.8); line-height: 1.8;
+        }
+        #warning-text h2 {
+            font-size: 2.2rem; margin-bottom: 25px; color: #ff4444;
+        }
+        #warning-text p {
+            font-size: 1.3rem; margin-bottom: 20px; color: #ffaaaa;
+        }
+        #proceed-button {
+            margin-top: 30px; padding: 15px 40px; font-size: 1.2rem;
+            background-color: #8B0000; color: white; border: none;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+            letter-spacing: 1px; transition: background-color 0.3s;
+        }
+        #proceed-button:hover {
+            background-color: #ff0000;
+        }
+        .controls-hint {
+            margin-top: 20px; color: #666; font-size: 0.9rem; text-align: center;
+        }
+        @media (max-width: 1100px) {
+            #game-container { width: 95vw; height: calc(95vw * 0.75); }
+            #game-header h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 光敏性癫痫警告层 -->
+    <div id="warning-overlay">
+        <div id="warning-text">
+            <h2>⚠️ 【光敏性癫痫警告】 ⚠️</h2>
+            <p>接下来的章节包含快速变化的动态图像与视觉效果。</p>
+            <p>光敏性癫痫患者、对闪烁光线敏感者，或有相关病史的人员请务必谨慎体验。</p>
+            <p>如果您感到任何不适、眩晕或眼部疲劳，请<strong>立即停止游戏</strong>，并将视线移开屏幕休息。</p>
+            <p>—— 游戏开发团队 敬上 ——</p>
+            <button id="proceed-button">我已了解风险，继续体验</button>
+        </div>
+    </div>
+
+    <!-- 游戏标题与信息 -->
+    <div id="game-header">
+        <h1>时痕：实验楼纪事</h1>
+        <p>Echoes of the Laboratory | 一个关于时空、记忆与选择的视觉小说</p>
+    </div>
+
+    <!-- 游戏主画布容器 -->
+    <div id="game-container">
+        <button id="fullscreen-toggle">⛶ 全屏</button>
+        <!-- Pixi.js画布将在这里创建 -->
+    </div>
+
+    <!-- 操作提示 -->
+    <div class="controls-hint">
+        <p>快速保存: F5 | 快速加载: F8 | 静音: M | 全屏: F11 或点击右上角按钮</p>
+    </div>
+
+    <!-- 2. 按正确顺序引入你的JS文件（注意：没有 type="module"） -->
+    <script src="./js/storyConfig.js"></script>
+    <script src="./js/DialogueSystem.js"></script>
+    <script src="./js/InvestigationSystem.js"></script>
+    <script src="./js/MusicSystem.js"></script>
+    <script src="./js/HiddenEndingSystem.js"></script>
+    <script src="./js/Game.js"></script>
+    <!-- 主入口脚本必须在最后 -->
+    <script src="./js/main.js"></script>
+
+    <!-- 3. 页面内嵌的交互逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fsButton = document.getElementById('fullscreen-toggle');
+            const gameContainer = document.getElementById('game-container');
+            
+            // 全屏切换
+            fsButton.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    if (gameContainer.requestFullscreen) {
+                        gameContainer.requestFullscreen();
+                        fsButton.textContent = '⛶ 退出全屏';
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                        fsButton.textContent = '⛶ 全屏';
+                    }
+                }
+            });
+
+            // 监听全屏变化更新按钮文字
+            document.addEventListener('fullscreenchange', () => {
+                fsButton.textContent = document.fullscreenElement ? '⛶ 退出全屏' : '⛶ 全屏';
+            });
+
+            // 警告层“继续”按钮
+            document.getElementById('proceed-button').addEventListener('click', () => {
+                document.getElementById('warning-overlay').style.display = 'none';
+                // 触发全局事件，通知游戏开始崩坏结局
+                if (window.game && window.game.startHiddenEnding) {
+                    window.game.startHiddenEnding();
+                } else {
+                    console.log('警告层已关闭，可以开始崩坏序列。');
+                    // 这里可以手动触发一个事件让游戏接收
+                    window.dispatchEvent(new CustomEvent('startMetaEnding'));
+                }
+            });
+
+            // F11 快捷键（拦截并用自己的逻辑）
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'F11') {
+                    e.preventDefault();
+                    fsButton.click();
+                }
+                // 可以在这里添加其他快捷键，例如 M 键静音
+                if (e.key === 'm' || e.key === 'M') {
+                    if (window.game && window.game.musicSystem) {
+                        window.game.musicSystem.toggleMute();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

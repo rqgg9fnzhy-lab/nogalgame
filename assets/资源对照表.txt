@@ -1,0 +1,39 @@
+assets/
+├── characters/           # 角色立绘 (对应 Game.js 中的角色资源)
+│   ├── jiangYutong.png
+│   ├── fangYilin.png
+│   ├── houZiming.png
+│   ├── zhangBingcheng.png
+│   ├── wangZishuo.png
+│   ├── wangYicheng.png
+│   ├── jiHaochen.png
+│   └── liLinfeng.png
+│
+├── scenes/              # 场景背景图 (对应 Game.js 中的 sceneResources)
+│   ├── school_gate.jpg
+│   ├── elevator_night.jpg
+│   ├── lab_201.jpg
+│   ├── basement.jpg
+│   ├── staircase_3f.jpg
+│   └── old_classroom.jpg
+│
+├── music/               # 背景音乐 (对应 MusicSystem.js 中的 tracks)
+│   ├── experience.mp3            # 标题界面
+│   ├── waves.mp3                 # 探索
+│   ├── archive.mp3               # 悬疑
+│   ├── memoria.mp3               # 对话
+│   ├── the_last_string.mp3       # 结局A：归档计划
+│   ├── cold_front.mp3            # 结局B：湮灭协议
+│   ├── first_light.mp3           # 结局C：共鸣计划
+│   ├── everything_is_code.mp3    # **隐藏结局核心音乐**
+│   ├── windows_xp_error.mp3      # 彩蛋音效
+│   └── thank_you.mp3             # 感谢音乐
+│
+└── sfx/                 # 音效文件 (对应 MusicSystem.js 中的 sounds)
+    ├── elevator_ding.mp3
+    ├── button_click.mp3
+    ├── page_turn.mp3
+    ├── glitch.mp3
+    ├── code_typing.mp3
+    ├── error.mp3
+    └── secret.mp3        # 解锁隐藏内容时的特殊音效
